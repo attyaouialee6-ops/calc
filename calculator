@@ -1,0 +1,88 @@
+import math
+
+class Calculator:
+    def __init__(self):
+        # Initialize dictionary with basic operations
+        self.operations = {
+            '+': lambda x, y: x + y,
+            '-': lambda x, y: x - y,
+            '*': lambda x, y: x * y,
+            '/': self.safe_divide
+        }
+
+    def safe_divide(self, x, y):
+        if y == 0:
+            raise ZeroDivisionError("Division by zero is not allowed.")
+        return x / y
+
+    def add_operation(self, symbol, func):
+        """Add new operation to dictionary"""
+        self.operations[symbol] = func
+
+    def calculate(self, num1, symbol, num2=None):
+        """Perform calculation with error handling"""
+        # Check if num1 and num2 are numbers
+        if not isinstance(num1, (int, float)):
+            raise TypeError("First input must be a number.")
+        if num2 is not None and not isinstance(num2, (int, float)):
+            raise TypeError("Second input must be a number.")
+
+        # Check if operation exists
+        if symbol not in self.operations:
+            raise ValueError(f"Invalid operation '{symbol}'.")
+
+        # Perform calculation
+        if num2 is not None:
+            return self.operations[symbol](num1, num2)
+        else:
+            # For unary operations like sqrt, log
+            return self.operations[symbol](num1)
+
+
+# Advanced operations
+def exponentiation(x, y):
+    return math.pow(x, y)
+
+def square_root(x):
+    if x < 0:
+        raise ValueError("Cannot take square root of a negative number.")
+    return math.sqrt(x)
+
+def logarithm(x):
+    if x <= 0:
+        raise ValueError("Logarithm only defined for positive numbers.")
+    return math.log(x)
+
+
+# Main program
+if __name__ == "__main__":
+    calc = Calculator()
+
+    # Add advanced operations
+    calc.add_operation('^', exponentiation)
+    calc.add_operation('sqrt', square_root)
+    calc.add_operation('log', logarithm)
+
+    print("Welcome to the Advanced Calculator!")
+    print("Available operations: +, -, *, /, ^, sqrt, log")
+    print("Type 'exit' to quit.")
+
+    while True:
+        try:
+            op = input("\nEnter operation symbol: ").strip()
+            if op.lower() == 'exit':
+                print("Goodbye!")
+                break
+
+            num1 = float(input("Enter first number: "))
+
+            if op in ['sqrt', 'log']:
+                result = calc.calculate(num1, op)
+            else:
+                num2 = float(input("Enter second number: "))
+                result = calc.calculate(num1, op, num2)
+
+            print(f"Result: {result}")
+
+        except Exception as e:
+            print(f"Error: {e}")
